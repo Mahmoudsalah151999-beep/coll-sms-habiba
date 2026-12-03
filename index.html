@@ -232,8 +232,9 @@ function pdfFromCanvas(cv){const jpg=atob(cv.toDataURL("image/jpeg",0.85).split(
 function sendPdf(ch,c,body,alt){const b64=pdfFromCanvas(noticeCanvas(c,body)),nm="انذار-"+String(c.name).replace(/[^\w\u0600-\u06FF]+/g,"_")+".pdf";
  if(window.AndroidBridge&&AndroidBridge.pdfToChat&&alt){AndroidBridge.pdfToChat(CHP[ch]||"",waNum(c.phone),nm,b64);return}if(window.AndroidBridge&&AndroidBridge.sharePdf){AndroidBridge.sharePdf(CHP[ch]||"",waNum(c.phone),nm,b64,"");return}
  const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const f=new File([u],nm,{type:"application/pdf"});
- if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
- const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();a.remove();toast("تم تنزيل الـ PDF، أرفقه في واتساب")}
+ const dl=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();a.remove();const ph=waNum(c.phone);if(ph){setTimeout(()=>{try{window.open("https://wa.me/"+ph,"_blank")}catch(e){}},300)}toast("تم تنزيل الـ PDF وفتحت المحادثة. في واتساب: 📎 ثم مستند ثم اختار الملف من التنزيلات")};
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=="AbortError")dl()});return}
+ dl()}
 
 /* ---------- رسائل SMS لكل عميل لوحده ---------- */
 const CHN={sms:"SMS",wa:"واتساب",wab:"واتساب Business"},CHP={wa:"com.whatsapp",wab:"com.whatsapp.w4b"};
